@@ -4,6 +4,9 @@
 --]]
 
 
+local Paths = require("./drawio_paths")
+
+
 local Options = {
 
     -- The path to the draw.io executable. quarto-drawio will try to find it
@@ -254,12 +257,24 @@ end
 -- Try to find draw.io on the system
 function Options:find_drawio_path()
     if self.drawio_path ~= nil then
-        -- TODO: test that the path works
+        -- The path was set either by the user, or by a previous call
         return self.drawio_path
+    else
+        -- The path was not set, so let's try to find a sane default based on the OS
+        local path = Paths.find_default_path()
+        if path == nil then
+            quarto.log.error(
+                "[drawio] Could not find the draw.io executable!",
+                "Please set `drawio-path` in the options."
+            )
+            assert(false)
+        end
+        -- Memorize the found path so next calls will be faster.
+        -- We set it in the metatable directly rather than the instance, so
+        -- that new instances of Options will have this value.
+        Options.drawio_path = path
+        return path
     end
-
-    -- The path was not set, so let's try to find a sane default based on the OS
-    return "draw.io"
 end
 
 
