@@ -51,6 +51,8 @@ local Options = {
     -- "from..to", e.g., 2..4
     page_range = nil,
 
+    -- Special option to override the use (or not) of Xvfb; @see drawio_xvfb.lua
+    use_xvfb = nil,
 }
 
 
@@ -112,6 +114,7 @@ function Options:merge(meta_options, local_options)
         ["height"] = "height",
         ["page-index"] = "page_index",
         ["page-range"] = "page_range",
+        ["use-xvfb"] = "use_xvfb",
     }
 
     -- We are only interested in the metadata contained in the `drawio` block.

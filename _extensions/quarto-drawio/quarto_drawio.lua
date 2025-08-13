@@ -4,6 +4,7 @@
 
 
 local Options = require("./drawio_options")
+local Xvfb = require("./drawio_xvfb")
 
 
 --- The shortcode function, invoked when using a shortcode in the qmd document.
@@ -24,7 +25,12 @@ local function quarto_drawio_shortcode(args, kwargs, meta)
     local output_filepath = "test" .. "." .. opts.format
     table.insert(command_args, output_filepath)
     table.insert(command_args, diagram)
- 
+
+    if not Xvfb.check_display(opts) then
+        quarto.log.debug("[drawio] Headless environment detected, using xvfb...")
+        command, command_args = Xvfb.encapsulate_call(command, command_args)
+    end
+
     quarto.log.debug("[drawio] Rendering diagram: ", command, command_args)
     local output = pandoc.pipe(command, command_args, "")
     -- TODO: check there was no error in output
