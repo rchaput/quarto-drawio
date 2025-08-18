@@ -36,6 +36,46 @@ local function generate_output_filepath(opts, input_filename)
 end
 
 
+--- Encode an output image as base64 to integrate it within the document.
+--- This way ensures that the image will always be present whatever the document
+--- output format, because it will be directly part of it. However, it makes the
+--- document significantly larger, and does not allow for caching mechanisms.
+---@param filepath string: The path to the image to encode.
+---@return string The base64 encoding of the image.
+local function encode_image(filepath)
+    local file = io.open(filepath, "rb")
+    if file == nil then
+        quarto.log.error("[drawio] Could not read file", filepath)
+        assert(false)
+        return
+    end
+    local content = file:read("*all")
+    file:close()
+    return quarto.base64.encode(content)
+end
+
+
+local function embed_image_base64(encoded_image, opts)
+    local mediatype
+    if opts.format == "png" then
+        mediatype = "image/png"
+    elseif opts.format == "jpeg" then
+        mediatype = "image/jpg"
+    elseif opts.format == "svg" then
+        mediatype = "image/svg+xml"
+    elseif opts.format == "pdf" then
+        mediatype = "application/pdf"
+    else
+        quarto.log.error(
+            "[drawio] Cannot determine mediatype of unrecognized format:",
+            opts.format
+        )
+        assert(false)
+    end
+    return "data:" .. mediatype .. ";base64," .. encoded_image
+end
+
+
 --- The shortcode function, invoked when using a shortcode in the qmd document.
 -- @param args: The mandatory arguments.
 -- @param kwargs: The optional keyworded arguments.
@@ -64,11 +104,19 @@ local function quarto_drawio_shortcode(args, kwargs, meta)
     local output = pandoc.pipe(command, command_args, "")
     -- TODO: check there was no error in output
 
+    local source = output_filepath
+    if opts.output_directory == nil then
+        -- Embed the image as base64 directly within the document, rather than
+        -- pointing at a file.
+        local encoded_image = encode_image(output_filepath)
+        source = embed_image_base64(encoded_image, opts)
+    end
+
     local caption = ""
     local title = nil
     local attributes = nil
 
-    return pandoc.Image(caption, output_filepath, title, attributes)
+    return pandoc.Image(caption, source, title, attributes)
 end
 
 
