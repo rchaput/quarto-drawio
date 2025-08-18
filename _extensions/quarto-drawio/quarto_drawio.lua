@@ -7,6 +7,35 @@ local Options = require("./drawio_options")
 local Xvfb = require("./drawio_xvfb")
 
 
+--- Generate the path to the output file
+---@param opts Options: The options to use when rendering this diagram.
+---@param input_filename string: The name of the input diagram.
+---@return string: The desired path to the output file.
+local function generate_output_filepath(opts, input_filename)
+    local directory = opts.output_directory or "drawio_files"
+    -- Create the directory and its parents if necessary; draw.io cannot
+    -- render a diagram to a non-existing directory.
+    pandoc.system.make_directory(directory, true)
+
+    -- Get the filename without the extension of the input diagram. This makes
+    -- a suitable base for the output name (easy to recognize for the user).
+    local filename, _ = pandoc.path.split_extension(input_filename)
+
+    -- Append the page index or range if they are specified. This makes several
+    -- renders from the same input diagram distinguishable, e.g., file_1.png,
+    -- file_2.png, etc.
+    if opts.page_index then
+        filename = filename .. "_" .. string(opts.page_index)
+    elseif opts.page_range then
+        filename = filename .. "_" .. string(opts.page_range)
+    end
+
+    -- The file extension is simply the desired format (pdf, png, jpg, svg).
+    filename = filename .. "." .. opts.format
+    return pandoc.path.join({ directory, filename })
+end
+
+
 --- The shortcode function, invoked when using a shortcode in the qmd document.
 -- @param args: The mandatory arguments.
 -- @param kwargs: The optional keyworded arguments.
@@ -19,10 +48,10 @@ local function quarto_drawio_shortcode(args, kwargs, meta)
 
     local diagram = pandoc.utils.stringify(args[1])
     quarto.log.debug("[drawio] Input diagram: ", diagram)
-    table.insert(command_args, "--output")
 
-    -- FIXME: create the correct name and use the Quarto folder
-    local output_filepath = "test" .. "." .. opts.format
+    local output_filepath = generate_output_filepath(opts, diagram)
+    quarto.log.debug("[drawio] Output filepath =", output_filepath)
+    table.insert(command_args, "--output")
     table.insert(command_args, output_filepath)
     table.insert(command_args, diagram)
 

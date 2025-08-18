@@ -53,6 +53,9 @@ local Options = {
 
     -- Special option to override the use (or not) of Xvfb; @see drawio_xvfb.lua
     use_xvfb = nil,
+
+    -- Directory to put the rendered figures in
+    output_directory = nil,
 }
 
 
@@ -115,6 +118,7 @@ function Options:merge(meta_options, local_options)
         ["page-index"] = "page_index",
         ["page-range"] = "page_range",
         ["use-xvfb"] = "use_xvfb",
+        ["output-directory"] = "output_directory",
     }
 
     -- We are only interested in the metadata contained in the `drawio` block.
