@@ -1,9 +1,11 @@
 ---
 title: "Quarto-drawio Example"
+drawio:
+    crop: true
+    format: "png"
 ---
 
 ## Heading
 
-{{< quarto-drawio >}}
-
+{{< drawio diagram.drawio crop=false >}}
 
