@@ -20,6 +20,8 @@ local function generate_output_filepath(opts, input_filename)
     -- Get the filename without the extension of the input diagram. This makes
     -- a suitable base for the output name (easy to recognize for the user).
     local filename, _ = pandoc.path.split_extension(input_filename)
+    -- Also remove the directories; we only want the basename.
+    filename = pandoc.path.filename(filename)
 
     -- Append the page index or range if they are specified. This makes several
     -- renders from the same input diagram distinguishable, e.g., file_1.png,
