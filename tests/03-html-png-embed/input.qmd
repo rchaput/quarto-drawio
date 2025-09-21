@@ -1,0 +1,9 @@
+---
+format: html
+
+drawio:
+    format: "png"
+---
+
+{{< drawio ../diagram.drawio >}}
+

@@ -1,0 +1,10 @@
+---
+format: html
+
+drawio:
+    format: "png"
+    output-directory: "input_files"
+---
+
+{{< drawio ../diagram.drawio >}}
+
