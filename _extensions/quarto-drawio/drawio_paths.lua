@@ -4,6 +4,9 @@
 --]]
 
 
+local Xvfb = require('./drawio_xvfb')
+
+
 local Paths = {}
 
 
@@ -89,7 +92,13 @@ end
 --   it does not check whether this is truly a draw.io binary...
 function Paths.check_path(path)
     quarto.log.debug("[drawio] Trying", path, "...")
-    local status, err = pcall(function() pandoc.pipe(path, { "--version" }, "") end)
+    local args = {
+        "--version",
+        -- --no-sandbox is required if running as root, which is often the
+        -- case in CI/CD
+        "--no-sandbox",
+    }
+    local status, err = pcall(function() pandoc.pipe(path, args, "") end)
     quarto.log.debug(
         "[drawio] Result of calling ", path, "--version :",
         status and "success" or "error"

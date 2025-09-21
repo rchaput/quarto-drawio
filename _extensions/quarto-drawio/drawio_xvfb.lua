@@ -64,7 +64,7 @@ end
 --   and the new list of arguments to pass, including the path to draw.io, the
 --   previous list of arguments, and new headless-related arguments (Electron).
 function Xvfb.encapsulate_call(command, command_args)
-    local exe = "xfvb-run"
+    local exe = "xvfb-run"
 
     -- Check that xvfb-run can be launched
     local status, err = pcall(function() pandoc.pipe(exe, { "--help" }, "") end)
