@@ -1,0 +1,8 @@
+# This configuration will be inherited by every "test" document in the
+# sub-folders.
+# We need it so that they detect the `_extensions` symlink.
+
+# A YAML file requires at least one value; we can override the format
+# in specific tests. The following line does not mean that all tests
+# will be rendered to HTML...
+format: html
