@@ -44,6 +44,7 @@ function Paths.find_drawio_path_macos()
         "/usr/local/bin/draw.io",
         "/opt/drawio/drawio",
         "/opt/drawio/draw.io",
+        "/snap/bin/drawio",
     }
 
     for _, path in pairs(paths) do
