@@ -27,9 +27,9 @@ local function generate_output_filepath(opts, input_filename)
     -- renders from the same input diagram distinguishable, e.g., file_1.png,
     -- file_2.png, etc.
     if opts.page_index then
-        filename = filename .. "_" .. string(opts.page_index)
+        filename = filename .. "_" .. tostring(opts.page_index)
     elseif opts.page_range then
-        filename = filename .. "_" .. string(opts.page_range)
+        filename = filename .. "_" .. tostring(opts.page_range)
     end
 
     -- The file extension is simply the desired format (pdf, png, jpg, svg).
